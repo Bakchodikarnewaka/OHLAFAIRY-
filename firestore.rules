@@ -1,0 +1,54 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function adminDoc() { return get(/databases/$(database)/documents/admins/$(request.auth.uid)).data; }
+    function isAdmin() { return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)) && adminDoc().active == true; }
+    function hasRole(roles) { return isAdmin() && adminDoc().role in roles; }
+
+    match /admins/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid || hasRole(['owner']);
+      allow write: if hasRole(['owner']);
+    }
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || hasRole(['owner', 'order_manager']));
+      allow create, update: if signedIn() && request.auth.uid == uid;
+      allow delete: if false;
+      match /addresses/{id} {
+        allow read: if signedIn() && (request.auth.uid == uid || hasRole(['owner', 'order_manager']));
+        allow write: if signedIn() && request.auth.uid == uid;
+      }
+    }
+    match /products/{id} {
+      allow read: if resource.data.isVisible == true || hasRole(['owner', 'product_manager', 'content_manager']);
+      allow write: if hasRole(['owner', 'product_manager']);
+    }
+    match /categories/{id} {
+      allow read: if true;
+      allow write: if hasRole(['owner', 'product_manager']);
+    }
+    match /settings/{id} {
+      allow read: if id == 'home' || hasRole(['owner']);
+      allow write: if hasRole(['owner']) || (id == 'home' && hasRole(['content_manager']));
+    }
+    match /orders/{id} {
+      allow read: if signedIn() && (resource.data.userId == request.auth.uid || hasRole(['owner', 'order_manager']));
+      allow update: if hasRole(['owner', 'order_manager'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'history', 'paymentStatus', 'updatedAt']);
+      allow create, delete: if false;   // orders are created ONLY by the server (prices can't be tampered)
+    }
+    match /payments/{id} {
+      allow read: if hasRole(['owner', 'order_manager']);
+      allow write: if false;
+    }
+    match /coupons/{id} {
+      allow read, write: if hasRole(['owner']);
+      match /redemptions/{u} { allow read, write: if false; }
+    }
+    match /newsletter/{id} {
+      allow create: if request.resource.data.email is string && request.resource.data.email.size() < 200;
+      allow read: if hasRole(['owner', 'content_manager']);
+    }
+    // counters, paymentIds and everything else: no client access (default deny)
+  }
+}
