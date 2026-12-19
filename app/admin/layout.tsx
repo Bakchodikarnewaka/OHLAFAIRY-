@@ -14,7 +14,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <Link className="block" href="/admin">Dashboard</Link>
         {can('product_manager') && <Link className="block" href="/admin/products">Products</Link>}
         {can('order_manager') && <Link className="block" href="/admin/orders">Orders</Link>}
-        {can('content_manager') && <Link className="block" href="/admin/site">Site & Settings</Link>}</aside>
+        {can('content_manager') && <Link className="block" href="/admin/site">Site & Settings</Link>}
+        {role === 'owner' && <Link className="block" href="/admin/team">Team & Access</Link>}</aside>
       <section className="min-w-0">{children}</section>
     </div>
   );
