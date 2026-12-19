@@ -5,7 +5,7 @@ import { db } from './firebase/client';
 export type Variant = { id: string; size: string; color: string; stock: number; sku?: string };
 export type Product = {
   id: string; name: string; slug: string; price: number; mrp: number; description?: string; fabric?: string; fitType?: string;
-  categorySlug?: string; images: string[]; variants: Variant[]; isNew?: boolean; isBestSeller?: boolean; isFeatured?: boolean;
+  categorySlug?: string; videoUrl?: string; model3dUrl?: string; images: string[]; variants: Variant[]; isNew?: boolean; isBestSeller?: boolean; isFeatured?: boolean;
   isVisible: boolean; tags?: string[]; seoTitle?: string; seoDescription?: string; createdAt: number;
 };
 const toProduct = (d: any): Product => {
