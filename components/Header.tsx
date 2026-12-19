@@ -7,7 +7,7 @@ export default async function Header() {
   const ann = `${SITE.announcement}  ·  `;
   return (
     <>
-      <div className="bg-ink text-ivory text-[10px] tracking-[.25em] py-2 overflow-hidden whitespace-nowrap">
+      <div className="bg-ink text-accent text-[10px] tracking-[.25em] py-2 overflow-hidden whitespace-nowrap">
         <div className="marquee">{[0, 1, 2, 3].map((i) => <span key={i} className="pr-8">{ann.repeat(2)}</span>)}</div>
       </div>
       <header className="sticky top-0 z-40 bg-ivory/90 backdrop-blur border-b border-silver/60">
