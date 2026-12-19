@@ -14,12 +14,17 @@
 
 Firebase web config is already built into `lib/firebase/client.ts`. Then Redeploy.
 
+## 2b) Cloudinary (photo / video / 3D uploads, no billing needed)
+1. cloudinary.com → free signup → Dashboard → copy **Cloud name**.
+2. Settings → Upload → **Upload presets** → Add → Signing mode **Unsigned** → Save → copy preset name.
+3. Vercel env vars: `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`, `NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET` → Redeploy.
+
 ## 3) Become OWNER
 1. Open your site → /login → create your account.
 2. Firebase Console → Authentication → Users → copy your **User UID**.
 3. Firestore → Start collection `admins` → Document ID = your UID → fields: `role` (string) = `owner`, `active` (boolean) = true.
 4. Open `/admin`. Add categories + products. Owner can set shipping / COD in *Site & Settings*.
-Other roles: `product_manager`, `order_manager`, `content_manager`.
+Staff: /admin → **Team & Access** (owner only) — add by email. Customers can never make themselves admin.
 
 ## 4) Edit brand details
 `lib/site.ts` → Instagram / YouTube / Facebook links, logo (`/logo.png` in `public/`), announcement bar.
