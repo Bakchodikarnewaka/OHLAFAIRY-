@@ -3,8 +3,9 @@ import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { signOut } from 'firebase/auth';
 import { collection, deleteDoc, doc, getDoc, getDocs, query, updateDoc, where, writeBatch } from 'firebase/firestore';
-import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
-import { db, getAuthClient, getStorageClient } from '@/lib/firebase/client';
+import Link from 'next/link';
+import { db, getAuthClient } from '@/lib/firebase/client';
+import { uploadToCloudinary } from '@/components/Uploader';
 import { useAuth } from '@/components/AuthProvider';
 import AddressForm from '@/components/AddressForm';
 import { inr } from '@/lib/site';
@@ -27,7 +28,7 @@ export default function Account() {
   }
   async function photo(file?: File) {
     if (!file) return; if (!file.type.startsWith('image/') || file.size > 2_000_000) return setMsg('Image only, max 2 MB');
-    try { const rf = ref(getStorageClient(), `avatars/${user!.uid}/${Date.now()}`); await uploadBytes(rf, file); await updateDoc(doc(db, 'users', user!.uid), { avatarUrl: await getDownloadURL(rf) }); load(); } catch (e: any) { setMsg(e.message); }
+    try { setMsg('Uploading…'); const url = await uploadToCloudinary(file); await updateDoc(doc(db, 'users', user!.uid), { avatarUrl: url }); setMsg('Photo updated ✓'); load(); } catch (e: any) { setMsg(e.message); }
   }
   async function makeDefault(id: string) { const b = writeBatch(db); addrs.forEach((a) => b.update(doc(db, 'users', user!.uid, 'addresses', a.id), { isDefault: a.id === id })); await b.commit(); load(); }
   async function del(id: string) { await deleteDoc(doc(db, 'users', user!.uid, 'addresses', id)); load(); }
@@ -56,7 +57,7 @@ export default function Account() {
               <div className="text-right"><p>{inr(o.total)}</p><p className="uppercase text-xs tracking-widest">{String(o.paymentStatus).replace(/_/g, ' ')}</p></div></div>
             <p className="mt-2 text-neutral-700">{o.items?.map((i: any) => `${i.name} (${i.size}) ×${i.qty}`).join(', ')}</p>
             {idx >= 0 ? <div className="flex gap-1 mt-3">{FLOW.map((s, i) => <div key={s} title={s.replace(/_/g, ' ')} className={`h-1 flex-1 ${i <= idx ? 'bg-ink' : 'bg-silver/50'}`} />)}</div> : null}
-            <p className="mt-2 uppercase text-xs tracking-widest">{String(o.status).replace(/_/g, ' ')}</p></div>); })
+            <p className="mt-2 uppercase text-xs tracking-widest">{String(o.status).replace(/_/g, ' ')}</p><Link href={`/track/${o.id}`} className="btn !py-2 !px-4 mt-3">Track order</Link></div>); })
           : <p className="text-neutral-600">No orders yet.</p>}</section>
     </div>
   );
