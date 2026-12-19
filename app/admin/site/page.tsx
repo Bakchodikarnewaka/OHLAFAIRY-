@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase/client';
 import { useAuth } from '@/components/AuthProvider';
+import Uploader from '@/components/Uploader';
 export default function SitePage() {
   const { role } = useAuth(); const [home, setHome] = useState<any>({}); const [ship, setShip] = useState<any>({ flat: 79, freeAbove: 999 });
   const [cod, setCod] = useState<any>({ enabled: true, extraCharge: 50, min: 300, max: 10000, blockedPincodes: [] }); const [msg, setMsg] = useState('');
@@ -16,7 +17,9 @@ export default function SitePage() {
     <div className="space-y-10 max-w-xl"><h1 className="font-display text-3xl">Site & Settings</h1>{msg && <p className="text-sm">{msg}</p>}
       <section className="space-y-3"><h2 className="font-display text-xl">Homepage hero</h2>
         {H('heroTitle', 'Heading')}{H('heroSubtitle', 'Small line above heading')}{H('heroVideoUrl', 'Hero video URL (Cloudinary / .mp4)')}{H('heroPosterUrl', 'Poster / fallback image URL')}
-        <p className="text-xs text-neutral-500">Host large videos on Cloudinary or Mux and paste the link — don’t upload big videos to the database.</p>
+        <div className="flex gap-3 flex-wrap"><Uploader label="🎬 Upload hero video" accept="video/*" onDone={(u) => setHome({ ...home, heroVideoUrl: u[0] })} /><Uploader label="📷 Upload hero image" accept="image/*" onDone={(u) => setHome({ ...home, heroPosterUrl: u[0] })} /></div>
+        <p className="text-xs">Upload ke baad neeche <b>Save hero</b> dabana zaroori hai.</p>
+        <p className="text-xs text-neutral-500">Videos Cloudinary pe upload hote hain (free plan: max 100 MB).</p>
         <button className="btn" onClick={() => run(() => setDoc(doc(db, 'settings', 'home'), home, { merge: true }))}>Save hero</button></section>
       {role === 'owner' && <>
         <section className="space-y-3"><h2 className="font-display text-xl">Shipping</h2>
