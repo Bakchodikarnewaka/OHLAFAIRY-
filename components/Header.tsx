@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { getCategories } from '@/lib/data';
 import { SITE } from '@/lib/site';
 import MobileNav from './MobileNav';
+import HeaderIcons from './HeaderIcons';
 export default async function Header() {
   const cats = await getCategories();
   const ann = `${SITE.announcement}  ·  `;
@@ -18,8 +19,11 @@ export default async function Header() {
             <Link href="/shop?flag=isNew" className="hover:opacity-60 transition">New</Link>
             {cats.slice(0, 6).map((c) => <Link key={c.slug} href={`/shop?cat=${c.slug}`} className="hover:opacity-60 transition">{c.name}</Link>)}
           </nav>
-          <div className="hidden md:flex gap-5 text-xs uppercase tracking-widest"><Link href="/account">Account</Link><Link href="/cart">Cart</Link></div>
-          <MobileNav cats={cats.map((c) => ({ name: c.name, slug: c.slug }))} />
+          <div className="flex items-center gap-5">
+            <HeaderIcons />
+            <Link href="/account" className="hidden md:block text-xs uppercase tracking-widest">Account</Link>
+            <MobileNav cats={cats.map((c) => ({ name: c.name, slug: c.slug }))} />
+          </div>
         </div>
       </header>
     </>
