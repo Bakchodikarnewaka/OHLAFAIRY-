@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { FieldValue } from 'firebase-admin/firestore';
 import { adminDb, requireUser } from '@/lib/firebase/admin';
+import { notifyNewOrder } from '@/lib/notify';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 export async function POST(req: Request) {
@@ -22,7 +23,8 @@ export async function POST(req: Request) {
   catch { const ex = await db.doc(`paymentIds/${pid}`).get(); if (ex.data()?.orderId !== pd.orderId) return NextResponse.json({ error: 'Duplicate payment' }, { status: 409 }); }
   const batch = db.batch();
   batch.update(pay.ref, { status: 'paid', gatewayPaymentId: pid, verifiedServerSide: true });
-  batch.update(db.doc(`orders/${pd.orderId}`), { paymentStatus: 'paid', status: 'confirmed', updatedAt: FieldValue.serverTimestamp(), history: FieldValue.arrayUnion({ status: 'confirmed', at: Date.now(), note: 'Payment verified' }) });
+  batch.update(db.doc(`orders/${pd.orderId}`), { paymentStatus: 'paid', status: 'pending_approval', updatedAt: FieldValue.serverTimestamp(), history: FieldValue.arrayUnion({ status: 'pending_approval', at: Date.now(), note: 'Payment received — waiting for seller confirmation' }) });
   await batch.commit();
+  await notifyNewOrder(db, pd.orderId);
   return NextResponse.json({ ok: true });
 }
