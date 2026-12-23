@@ -28,17 +28,19 @@ service cloud.firestore {
       allow write: if hasRole(['owner', 'product_manager']);
     }
     match /settings/{id} {
-      allow read: if id == 'home' || hasRole(['owner']);
+      allow read: if id == 'home' || hasRole(['owner']) || (id == 'seller' && hasRole(['order_manager']));
       allow write: if hasRole(['owner']) || (id == 'home' && hasRole(['content_manager']));
     }
     match /orders/{id} {
       allow read: if signedIn() && (resource.data.userId == request.auth.uid || hasRole(['owner', 'order_manager']));
-      allow update: if hasRole(['owner', 'order_manager'])
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'history', 'paymentStatus', 'updatedAt']);
-      allow create, delete: if false;   // orders are created ONLY by the server (prices can't be tampered)
+      allow write: if false;   // orders are created/changed ONLY by the server (checkout + /api/admin/action)
     }
     match /payments/{id} {
       allow read: if hasRole(['owner', 'order_manager']);
+      allow write: if false;
+    }
+    match /commissions/{id} {
+      allow read: if signedIn() && (resource.data.referrerId == request.auth.uid || hasRole(['owner']));
       allow write: if false;
     }
     match /coupons/{id} {

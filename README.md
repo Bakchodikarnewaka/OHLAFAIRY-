@@ -35,3 +35,15 @@ Staff: /admin → **Team & Access** (owner only) — add by email. Customers can
 ## Not built yet
 Video library UI (hero video via URL works), banners editor, coupon UI (coupons are read from the `coupons` collection by checkout),
 refund / return / exchange screens, Shiprocket, email/SMS notifications, invoices, wishlist, reviews, policy pages, PIN serviceability check.
+
+## Order flow (seller approval)
+Customer places order -> you get a Telegram message + live badge in /admin -> **Accept** (or Reject with reason: stock is restored,
+online payments are auto-refunded if Razorpay keys are set) -> tracking updates -> **Print label** (4x6 inch, barcode) -> Delivered.
+Set your pickup address in Admin -> Site & Settings so it prints on the label.
+
+## Affiliate
+Every customer gets a personal link (`/?ref=CODE` and product share links). A delivered order credits the referrer's commission
+(% set in Site & Settings). Owner pays out via UPI and taps **Mark paid** in Admin -> Affiliates. Self-referral is blocked.
+
+## IMPORTANT after this update
+Replace your Firestore rules with `firestore.rules` and Publish. Add any alert channel (NTFY_TOPIC / RESEND_API_KEY+ALERT_EMAIL / CALLMEBOT_* / Telegram) in Vercel and Redeploy.
