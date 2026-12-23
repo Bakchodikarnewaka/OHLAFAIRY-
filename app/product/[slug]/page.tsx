@@ -3,6 +3,7 @@ import { getProductBySlug } from '@/lib/data';
 import { inr } from '@/lib/site';
 import AddToCart from '@/components/AddToCart';
 import ProductMedia from '@/components/ProductMedia';
+import ShareButton from '@/components/ShareButton';
 export const dynamic = 'force-dynamic';
 export async function generateMetadata({ params }: { params: { slug: string } }) {
   const p = await getProductBySlug(params.slug);
@@ -22,6 +23,7 @@ export default async function ProductPage({ params }: { params: { slug: string }
         <p className="mt-6 text-sm leading-relaxed text-neutral-700 whitespace-pre-line">{p.description}</p>
         {(p.fabric || p.fitType) && <p className="mt-4 text-sm text-neutral-600">{[p.fabric, p.fitType].filter(Boolean).join(' · ')}</p>}
         <AddToCart productId={p.id} variants={p.variants} />
+        <ShareButton title={p.name} path={`/product/${p.slug}`} />
       </div>
     </div>
   );
