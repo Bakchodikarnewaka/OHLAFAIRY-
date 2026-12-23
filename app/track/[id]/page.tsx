@@ -6,8 +6,8 @@ import { doc, onSnapshot } from 'firebase/firestore';
 import { db } from '@/lib/firebase/client';
 import { useAuth } from '@/components/AuthProvider';
 import { inr } from '@/lib/site';
-const STAGES = ['order_placed', 'confirmed', 'processing', 'packed', 'shipped', 'out_for_delivery', 'delivered'];
-const LABEL: Record<string, string> = { order_placed: 'Order placed', confirmed: 'Confirmed', processing: 'Processing', packed: 'Packed', shipped: 'Shipped', out_for_delivery: 'Out for delivery', delivered: 'Delivered', cancelled: 'Cancelled', return_requested: 'Return requested', returned: 'Returned', refunded: 'Refunded' };
+const STAGES = ['pending_approval', 'confirmed', 'processing', 'packed', 'shipped', 'out_for_delivery', 'delivered'];
+const LABEL: Record<string, string> = { order_placed: 'Waiting for payment', pending_approval: 'Awaiting seller confirmation', confirmed: 'Confirmed', processing: 'Processing', packed: 'Packed', shipped: 'Shipped', out_for_delivery: 'Out for delivery', delivered: 'Delivered', cancelled: 'Cancelled', return_requested: 'Return requested', returned: 'Returned', refunded: 'Refunded' };
 export default function Track() {
   const { id } = useParams<{ id: string }>(); const { user, loading } = useAuth(); const r = useRouter();
   const [o, setO] = useState<any>(null); const [state, setState] = useState<'load' | 'ok' | 'none'>('load');
@@ -18,7 +18,7 @@ export default function Track() {
   if (state === 'load') return <p className="p-10">Loading…</p>;
   if (state === 'none' || !o) return <div className="p-16 text-center"><p>Order not found.</p><Link href="/account" className="btn mt-6">My Orders</Link></div>;
   const hist: any[] = [...(o.history ?? [])].sort((a, b) => b.at - a.at);
-  const idx = STAGES.indexOf(o.status); const latest = hist[0]; const cour = hist.find((h) => h.awb || h.courier);
+  const idx = STAGES.indexOf(o.status === 'order_placed' ? 'pending_approval' : o.status); const latest = hist[0]; const cour = hist.find((h) => h.awb || h.courier);
   const bad = ['cancelled', 'return_requested', 'returned', 'refunded'].includes(o.status);
   return (
     <div className="mx-auto max-w-2xl px-4 py-10 space-y-8">
@@ -28,6 +28,7 @@ export default function Track() {
       <div className="border border-silver p-5 bg-white/60">
         <p className="text-xs uppercase tracking-widest text-neutral-500">Current status</p>
         <p className="font-display text-2xl mt-1">{LABEL[o.status] ?? o.status}</p>
+        {o.status === 'pending_approval' && <p className="text-sm text-neutral-600 mt-2">Seller aapka order dekh raha hai. Confirm hote hi yahan update aa jayega.</p>}
         {latest?.location && <p className="text-sm mt-1">📍 {latest.location}</p>}
         {latest?.note && <p className="text-sm text-neutral-600">{latest.note}</p>}
         {cour && <p className="text-sm mt-3">🚚 {cour.courier || 'Courier'}{cour.awb ? ` · AWB ${cour.awb}` : ''} {cour.url && <a href={cour.url} target="_blank" rel="noopener noreferrer" className="underline ml-2">Track on courier site</a>}</p>}
