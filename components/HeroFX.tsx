@@ -37,4 +37,3 @@ export function ScrollBar() {
   }, []);
   return <div ref={ref} className="fx-bar" />;
 }
-
