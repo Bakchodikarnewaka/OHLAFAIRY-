@@ -28,7 +28,8 @@ export default function SitePage() {
       {role === 'owner' && <>
         <section className="space-y-3"><h2 className="font-display text-xl">Affiliate commission</h2>
           <label className="text-xs block">Commission % (delivered order value pe)<input type="number" min={0} max={50} className="input" value={home.affiliatePercent ?? 5} onChange={(e) => setHome({ ...home, affiliatePercent: Number(e.target.value) })} /></label>
-          <button className="btn" onClick={() => run(() => setDoc(doc(db, 'settings', 'home'), { affiliatePercent: Number(home.affiliatePercent ?? 5) }, { merge: true }))}>Save commission</button></section>
+          <label className="text-xs block">Dost ko discount % (referral link se pehle order pe; 0 = off)<input type="number" min={0} max={50} className="input" value={home.friendDiscountPercent ?? 0} onChange={(e) => setHome({ ...home, friendDiscountPercent: Number(e.target.value) })} /></label>
+          <button className="btn" onClick={() => run(() => setDoc(doc(db, 'settings', 'home'), { affiliatePercent: Number(home.affiliatePercent ?? 5), friendDiscountPercent: Number(home.friendDiscountPercent ?? 0) }, { merge: true }))}>Save affiliate settings</button></section>
         <section className="space-y-3"><h2 className="font-display text-xl">Seller / pickup address (shipping label pe)</h2>
           {T('Business / seller name', 'name')}{T('Phone', 'phone')}{T('Address line', 'line1')}{T('City', 'city')}{T('State', 'state')}{T('PIN code', 'pin')}{T('GSTIN (optional)', 'gstin')}
           <button className="btn" onClick={() => run(() => setDoc(doc(db, 'settings', 'seller'), seller))}>Save seller address</button></section>
