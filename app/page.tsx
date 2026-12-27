@@ -15,14 +15,15 @@ export default async function Home() {
   return (
     <>
       <ScrollBar />
-      <section className="relative h-[90vh] min-h-[560px] bg-ink text-ivory flex items-end overflow-hidden">
+      <style>{`.fx-marquee{padding:8px 0}.fx-marquee-track span{font-size:clamp(.95rem,3.4vw,1.6rem)}`}</style>
+      <section className="relative h-[56vh] min-h-[380px] md:h-[68vh] bg-ink text-ivory flex items-end overflow-hidden">
         {home.heroVideoUrl ? <video className="absolute inset-0 h-full w-full object-cover opacity-80" src={home.heroVideoUrl} poster={poster || undefined} autoPlay muted loop playsInline preload="metadata" />
           : poster ? <img src={poster} alt="" className="absolute inset-0 h-full w-full object-cover opacity-80" /> : <HeroFX />}
         <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent pointer-events-none" />
-        <div className="relative p-8 md:p-16 max-w-4xl">
+        <div className="relative p-6 md:p-14 max-w-4xl">
           <p className="hero-in text-[11px] tracking-[.4em] uppercase text-accent">{home.heroSubtitle || 'Men’s Fashion'}</p>
-          <h1 className="hero-in-2 font-display text-5xl md:text-8xl tracking-widest mt-3 leading-[1.05]"><span className="fx-gold">{home.heroTitle || 'OH LA FAIRY'}</span></h1>
-          <div className="hero-in-3 flex gap-3 flex-wrap mt-8">
+          <h1 className="hero-in-2 font-display text-4xl md:text-7xl tracking-widest mt-2 leading-[1.05]"><span className="fx-gold">{home.heroTitle || 'OH LA FAIRY'}</span></h1>
+          <div className="hero-in-3 flex gap-3 flex-wrap mt-5">
             <Link href="/shop" className="btn btn-shine !bg-ivory !text-ink hover:!bg-accent hover:!text-ivory">Shop Now</Link>
             <Link href="/shop?flag=isNew" className="btn-ghost !border-ivory text-ivory hover:!bg-ivory hover:!text-ink">New Arrivals</Link>
           </div>
