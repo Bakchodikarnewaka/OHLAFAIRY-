@@ -13,6 +13,7 @@ function Labels() {
       const sd = await getDoc(doc(db, 'settings', 'seller')).catch(() => null); setSeller(sd?.data() ?? {});
       const os = await Promise.all(ids.map((id) => getDoc(doc(db, 'orders', id))));
       setOrders(os.filter((s) => s.exists()).map((s) => ({ id: s.id, ...(s.data() as any) }))); setDone(true);
+      if (sp.get('print') === '1') setTimeout(() => window.print(), 900);
     } catch (e: any) { setErr(e.message); }
   })(); }, [sp]);
   if (err) return <p className="p-6 text-sm text-red-700">{err}</p>; if (!done) return <p className="p-6 text-sm">Labels ban rahe hain…</p>;
@@ -41,6 +42,7 @@ function Labels() {
               <div className="row"><span className="brand">{SITE.name}</span><span className="pay">{cod ? `COD ₹${o.total}` : 'PREPAID'}</span></div>
               <div className="box" style={{ flex: '0 0 auto' }}><small>Ship to</small><b style={{ fontSize: 14 }}>{a.fullName}</b>
                 <div>{a.house}, {a.street}{a.landmark ? `, ${a.landmark}` : ''}</div><div>{a.city}, {a.state}</div><div className="pin">{a.pincode}</div><div>Mob: {a.mobile}</div></div>
+              {(o.status === 'cancelled' || o.status === 'order_placed' || o.paymentStatus === 'failed') && <div style={{ border: '2px solid #000', textAlign: 'center', fontWeight: 800, padding: '2px', fontSize: 11 }}>⚠ NOT FOR SHIPPING — {o.status === 'cancelled' ? 'CANCELLED' : 'PAYMENT NOT DONE'}</div>}
               <Barcode value={code} />
               <div className="row"><span><small>Order</small><b>{o.orderNumber}</b></span><span style={{ textAlign: 'right' }}><small>Courier</small><b>{c?.courier || '—'}</b></span><span style={{ textAlign: 'right' }}><small>Date</small>{o.createdAt?.toDate?.().toLocaleDateString('en-IN')}</span></div>
               <table><thead><tr><th>Item</th><th>Size</th><th>Qty</th></tr></thead><tbody>{(o.items || []).map((i: any, k: number) => <tr key={k}><td>{i.name} ({i.color})</td><td>{i.size}</td><td>{i.qty}</td></tr>)}</tbody></table>
