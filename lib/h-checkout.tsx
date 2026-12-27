@@ -25,12 +25,19 @@ export async function POST(req: Request) {
   const cod = { enabled: true, extraCharge: 50, min: 300, max: 10000, blockedPincodes: [] as string[], ...(codS.data() || {}) } as any;
   const pct = Number(homeS.data()?.affiliatePercent ?? 5);
 
-  // Affiliate: code = first 8 chars of the referrer's user id. No self-referral.
+  // Affiliate: friendly code (refCodes/CODE) or legacy link (first 8 chars of uid). No self-referral.
   let referrerId: string | null = null;
   if (ref) {
-    const q = await db.collection('users').where(FieldPath.documentId(), '>=', ref).where(FieldPath.documentId(), '<', ref + '\uf8ff').limit(2).get();
-    if (q.size === 1 && q.docs[0].id !== user.uid) referrerId = q.docs[0].id;
+    const cs = await db.doc(`refCodes/${ref.toUpperCase()}`).get(); let rid: string | null = cs.exists ? cs.data()!.uid : null;
+    if (!rid) {
+      const q = await db.collection('users').where(FieldPath.documentId(), '>=', ref).where(FieldPath.documentId(), '<', ref + '\uf8ff').limit(2).get();
+      if (q.size === 1) rid = q.docs[0].id;
+    }
+    if (rid && rid !== user.uid) referrerId = rid;
   }
+  // Optional: first order via a friend's link gets a discount (set in Admin -> Site & Settings, 0 = off)
+  const fp = Number(homeS.data()?.friendDiscountPercent ?? 0);
+  const firstOrder = referrerId && fp > 0 ? (await db.collection('orders').where('userId', '==', user.uid).limit(1).get()).empty : false;
 
   let result: any;
   try {
@@ -67,6 +74,8 @@ export async function POST(req: Request) {
         if (cd.maxDiscount) discount = Math.min(discount, cd.maxDiscount);
         discount = Math.min(Math.round(discount), subtotal);
       }
+      let friendDiscount = 0;
+      if (referrerId && fp > 0 && firstOrder) { friendDiscount = Math.round(((subtotal - discount) * fp) / 100); discount += friendDiscount; }
       let codCharge = 0;
       if (method === 'cod') {
         const t0 = subtotal - discount + shipping;
@@ -84,7 +93,7 @@ export async function POST(req: Request) {
       tx.set(counterRef, { n });
       variants.forEach((vs, pid) => tx.update(db.doc(`products/${pid}`), { variants: vs }));
       tx.set(orderRef, { userId: user.uid, orderNumber, items: lines, address, subtotal, discount, shipping, codCharge, total, couponId: couponRef?.id ?? null,
-        referrerId: commission > 0 ? referrerId : null, commission, paymentMethod: method, paymentStatus: method === 'cod' ? 'cod_pending' : 'pending', status,
+        referrerId: commission > 0 ? referrerId : null, commission, friendDiscount, paymentMethod: method, paymentStatus: method === 'cod' ? 'cod_pending' : 'pending', status,
         history: [{ status, at: Date.now(), note: method === 'cod' ? 'Order placed — waiting for seller confirmation' : 'Waiting for payment' }], createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() });
       if (commission > 0) tx.set(db.doc(`commissions/${orderRef.id}`), { referrerId, orderId: orderRef.id, orderNumber, orderAmount: subtotal - discount, percent: pct, amount: commission, status: 'pending', createdAt: FieldValue.serverTimestamp() });
       if (couponRef) { tx.set(couponRef.collection('redemptions').doc(user.uid), { orderId: orderRef.id, at: Date.now() }); tx.update(couponRef, { used: FieldValue.increment(1) }); }
