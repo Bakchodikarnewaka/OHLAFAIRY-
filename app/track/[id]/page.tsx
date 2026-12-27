@@ -5,6 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { doc, onSnapshot } from 'firebase/firestore';
 import { db } from '@/lib/firebase/client';
 import { useAuth } from '@/components/AuthProvider';
+import ReturnRequest from '@/components/ReturnRequest';
 import { inr } from '@/lib/site';
 const STAGES = ['pending_approval', 'confirmed', 'processing', 'packed', 'shipped', 'out_for_delivery', 'delivered'];
 const LABEL: Record<string, string> = { order_placed: 'Waiting for payment', pending_approval: 'Awaiting seller confirmation', confirmed: 'Confirmed', processing: 'Processing', packed: 'Packed', shipped: 'Shipped', out_for_delivery: 'Out for delivery', delivered: 'Delivered', cancelled: 'Cancelled', return_requested: 'Return requested', returned: 'Returned', refunded: 'Refunded' };
@@ -46,6 +47,7 @@ export default function Track() {
             <p className="text-sm font-medium">{LABEL[h.status] ?? h.status}</p>
             {h.location && <p className="text-sm">📍 {h.location}</p>}{h.note && <p className="text-sm text-neutral-600">{h.note}</p>}
             <p className="text-xs text-neutral-500 mt-1">{new Date(h.at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}</p></li>))}</ol></div>
+      <ReturnRequest order={o} />
       <div className="text-sm border-t border-silver pt-5"><p className="uppercase text-xs tracking-widest text-neutral-500 mb-2">Items</p>
         {o.items?.map((i: any, k: number) => <p key={k}>{i.name} · {i.color} {i.size} × {i.qty}</p>)}
         <p className="uppercase text-xs tracking-widest text-neutral-500 mt-4 mb-1">Delivering to</p>
