@@ -11,6 +11,8 @@ const Body = z.discriminatedUnion('type', [
   z.object({ type: z.literal('order_reject'), orderId: z.string().min(1), reason: S }),
   z.object({ type: z.literal('order_update'), orderId: z.string().min(1), status: STATUS, location: S, note: S, courier: S, awb: S, url: S }),
   z.object({ type: z.literal('commission_paid'), orderId: z.string().min(1) }),
+  z.object({ type: z.literal('support_reply'), userId: z.string().min(1), text: z.string().trim().min(1).max(1000) }),
+  z.object({ type: z.literal('support_read'), userId: z.string().min(1) }),
 ]);
 
 async function roleOf(db: Firestore, uid: string) { const s = await db.doc(`admins/${uid}`).get(); const d = s.data(); return s.exists && d?.active !== false ? (d?.role as string) : null; }
@@ -58,6 +60,13 @@ export async function POST(req: Request) {
       await ref.update({ status: 'paid', paidAt: Date.now() }); return NextResponse.json({ ok: true, message: 'Marked as paid ✓' });
     }
     if (!['owner', 'order_manager'].includes(role)) throw new Err('Not allowed', 403);
+    if (b.type === 'support_reply') {
+      const tref = db.doc(`support/${b.userId}`); const now = Date.now();
+      await tref.collection('messages').add({ from: 'admin', text: b.text, at: now });
+      await tref.set({ lastText: `You: ${b.text}`.slice(0, 120), lastAt: now, unreadAdmin: 0, unreadUser: FieldValue.increment(1) }, { merge: true });
+      return NextResponse.json({ ok: true, message: 'Reply bhej diya ✓' });
+    }
+    if (b.type === 'support_read') { await db.doc(`support/${b.userId}`).set({ unreadAdmin: 0 }, { merge: true }); return NextResponse.json({ ok: true }); }
     const oref = db.doc(`orders/${b.orderId}`);
     if (b.type === 'order_accept') {
       const s = await oref.get(); const o = s.data(); if (!o) throw new Err('Order not found', 404);
